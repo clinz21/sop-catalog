@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OverLand Field SOP Catalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111614;
+    --paper: #f4f1ea;
+    --paper-2: #ebe6da;
+    --accent: #d94f1e;        /* safety orange */
+    --accent-dark: #a83a12;
+    --green: #2d5a3d;         /* deep field green */
+    --line: #1f2622;
+    --muted: #6b6a60;
+    --warn-bg: #fef3c7;
+    --warn-line: #92400e;
+    --stop-bg: #fde4dc;
+    --stop-line: #a83a12;
+    --go-bg: #dcebd8;
+    --go-line: #2d5a3d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  body {
+    background-image:
+      repeating-linear-gradient(0deg, rgba(17,22,20,0.025) 0px, rgba(17,22,20,0.025) 1px, transparent 1px, transparent 32px),
+      repeating-linear-gradient(90deg, rgba(17,22,20,0.025) 0px, rgba(17,22,20,0.025) 1px, transparent 1px, transparent 32px);
+  }
+
+  /* ===== HEADER ===== */
+  .masthead {
+    border-bottom: 3px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0;
+  }
+
+  .masthead-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+    background: var(--accent);
+    display: grid;
+    place-items: center;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--ink);
+    transform: rotate(-3deg);
+    border: 2px solid var(--paper);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .brand-title {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .brand-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  .stamp-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--paper-2);
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  .stamp-meta span.val {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ===== CONTROL BAR ===== */
+  .controls {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 32px 16px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-box {
+    width: 100%;
+    padding: 16px 20px 16px 56px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 17px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: box-shadow 0.1s, transform 0.1s;
+  }
+
+  .search-box:focus {
+    outline: none;
+    box-shadow: 2px 2px 0 var(--accent);
+    transform: translate(2px, 2px);
+  }
+
+  .search-box::placeholder { color: var(--muted); }
+
+  .search-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    fill: none;
+  }
+
+  .count-pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    background: var(--ink);
+    color: var(--paper);
+    border: 2px solid var(--ink);
+    white-space: nowrap;
+  }
+
+  .count-pill .num {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* ===== CATEGORY FILTERS ===== */
+  .cat-bar {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 32px 24px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .cat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 8px;
+  }
+
+  .cat-chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.1s, color 0.1s;
+    font-weight: 500;
+  }
+
+  .cat-chip:hover { background: var(--ink); color: var(--paper); }
+
+  .cat-chip.active {
+    background: var(--accent);
+    color: var(--ink);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ===== GRID ===== */
+  .catalog {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 8px 32px 64px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+
+  .sop-card {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 22px;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sop-card:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 var(--accent);
+  }
+
+  .sop-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--accent);
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-top: 6px;
+  }
+
+  .card-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+  }
+
+  .card-cat {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 500;
+  }
+
+  .card-title {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+
+  .card-snippet {
+    font-size: 14px;
+    color: var(--ink);
+    opacity: 0.75;
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .card-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px dotted var(--muted);
+    padding-bottom: 1px;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1.5px dashed var(--ink);
+    padding-top: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .card-cta {
+    color: var(--accent-dark);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-cta::after {
+    content: '→';
+    transition: transform 0.15s;
+  }
+
+  .sop-card:hover .card-cta::after { transform: translateX(4px); }
+
+  .card-date { color: var(--muted); }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state h3 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 24px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+
+  /* ===== MODAL ===== */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 22, 20, 0.75);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    z-index: 100;
+    padding: 40px 20px;
+    overflow-y: auto;
+  }
+
+  .modal-bg.open { display: flex; }
+
+  .modal {
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    box-shadow: 10px 10px 0 var(--accent);
+    max-width: 900px;
+    width: 100%;
+    position: relative;
+    margin-bottom: 40px;
+  }
+
+  .modal-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .modal-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .modal-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+  }
+
+  .modal-cat {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    background: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .modal-close {
+    background: transparent;
+    border: 1.5px solid var(--paper);
+    color: var(--paper);
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.1s;
+    font-family: inherit;
+  }
+
+  .modal-close:hover { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+
+  .modal-body {
+    padding: 36px 44px 48px;
+  }
+
+  /* ===== SOP CONTENT STYLES ===== */
+  .sop-title {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 34px;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+
+  .sop-subtitle {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .sop-lede {
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink);
+    opacity: 0.8;
+    margin: 20px 0 32px;
+    padding-left: 18px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .step-block {
+    margin: 28px 0;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+  }
+
+  .step-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 20px;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .step-num {
+    background: var(--accent);
+    color: var(--ink);
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .step-body {
+    padding: 20px 24px;
+  }
+
+  .step-body ol {
+    list-style: none;
+    counter-reset: substep;
+  }
+
+  .step-body ol li {
+    counter-increment: substep;
+    padding: 10px 0 10px 44px;
+    position: relative;
+    border-bottom: 1px dashed rgba(17,22,20,0.15);
+  }
+
+  .step-body ol li:last-child { border-bottom: none; }
+
+  .step-body ol li::before {
+    content: counter(substep);
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 28px;
+    height: 28px;
+    background: var(--paper-2);
+    border: 1.5px solid var(--ink);
+    display: grid;
+    place-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  .step-body strong {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* Decision split */
+  .decision-bar {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 14px;
+    background: var(--accent);
+    color: var(--ink);
+    margin: 28px 0 0;
+    border: 2px solid var(--ink);
+  }
+
+  .decision-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 2px solid var(--ink);
+    border-top: none;
+  }
+
+  @media (max-width: 640px) {
+    .decision-split { grid-template-columns: 1fr; }
+  }
+
+  .decision-col {
+    padding: 20px 22px;
+  }
+
+  .decision-col.go {
+    background: var(--go-bg);
+    border-right: 2px solid var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .decision-col.go { border-right: none; border-bottom: 2px solid var(--ink); }
+  }
+
+  .decision-col.stop {
+    background: var(--stop-bg);
+  }
+
+  .decision-head {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .decision-col.go .decision-head { color: var(--green); }
+  .decision-col.stop .decision-head { color: var(--accent-dark); }
+
+  .decision-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    background: var(--ink);
+    color: var(--paper);
+    letter-spacing: 0.1em;
+  }
+
+  .decision-col ol {
+    list-style: decimal;
+    padding-left: 22px;
+    font-size: 14px;
+  }
+
+  .decision-col ol li {
+    padding: 5px 0;
+  }
+
+  /* Callout box */
+  .callout {
+    margin: 32px 0;
+    border: 2px solid var(--ink);
+    background: var(--warn-bg);
+    padding: 20px 24px;
+    position: relative;
+  }
+
+  .callout-label {
+    position: absolute;
+    top: -11px;
+    left: 16px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    font-weight: 600;
+  }
+
+  .callout ul {
+    list-style: none;
+    padding: 6px 0 0;
+  }
+
+  .callout ul li {
+    padding: 8px 0 8px 24px;
+    position: relative;
+    font-size: 14.5px;
+  }
+
+  .callout ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent-dark);
+    font-weight: 700;
+  }
+
+  .reminder {
+    margin: 24px 0 0;
+    padding: 16px 20px;
+    background: var(--paper-2);
+    border-left: 4px solid var(--ink);
+    font-size: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    line-height: 1.65;
+  }
+
+  .reminder strong {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .sop-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 2px solid var(--ink);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* ===== FOOTER ===== */
+  .page-foot {
+    border-top: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper-2);
+    padding: 24px 32px;
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .page-foot .accent { color: var(--accent); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    .masthead-inner { padding: 14px 20px; }
+    .controls, .cat-bar, .catalog { padding-left: 20px; padding-right: 20px; }
+    .sop-title { font-size: 26px; }
+    .modal-body { padding: 24px 22px 32px; }
+    .stamp-meta { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <div class="brand-mark">OL</div>
+      <div class="brand-text">
+        <div class="brand-title">OverLand</div>
+        <div class="brand-sub">Field SOP Catalog</div>
+      </div>
+    </div>
+    <div class="stamp-meta">
+      <div>DOC LIBRARY <span class="val">// ACTIVE</span></div>
+      <div id="today-stamp"></div>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="text" class="search-box" id="search" placeholder="Search SOPs — try 'sprinkler', 'turn-on', '$500'...">
+  </div>
+  <div class="count-pill"><span class="num" id="count">0</span> &nbsp;RESULTS</div>
+</div>
+
+<div class="cat-bar">
+  <span class="cat-label">FILTER:</span>
+  <button class="cat-chip active" data-cat="all">All</button>
+  <button class="cat-chip" data-cat="irrigation">Irrigation</button>
+  <button class="cat-chip" data-cat="landscape">Landscape</button>
+  <button class="cat-chip" data-cat="snow">Snow & Ice</button>
+  <button class="cat-chip" data-cat="equipment">Equipment</button>
+  <button class="cat-chip" data-cat="admin">Admin / Office</button>
+</div>
+
+<main class="catalog" id="catalog"></main>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <span class="modal-id" id="modal-id"></span>
+        <span class="modal-cat" id="modal-cat"></span>
+      </div>
+      <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<footer class="page-foot">
+  OverLand Lawn <span class="accent">&</span> Landscape &nbsp;//&nbsp; Field Operations &nbsp;//&nbsp; Internal Reference
+</footer>
+
+<script>
+  // ========== SOP DATA ==========
+  // Each SOP: id, title, category, tags, snippet, date, content (HTML preserving original layout)
+  const SOPS = [
+    {
+      id: "SOP-IRR-001",
+      title: "Sprinkler Turn-On",
+      category: "irrigation",
+      catLabel: "Irrigation",
+      tags: ["spring", "church accounts", "$500 rule", "work order", "google form"],
+      snippet: "Field process for annual sprinkler turn-ons at church accounts, including the $500 decision rule that determines whether to repair immediately or get approval.",
+      date: "v3",
+      content: `
+        <div class="sop-subtitle">OverLand Lawn &amp; Landscape &nbsp;|&nbsp; Sprinkler Turn-On — Field SOP &amp; Work Order Submittal</div>
+        <h1 class="sop-title">Sprinkler Turn-On: On-Site Process</h1>
+        <p class="sop-lede">Follow these steps in order on every church turn-on. The $500 rule determines the route — decide before any repair work begins.</p>
+
+        <div class="step-block">
+          <div class="step-header"><span class="step-num">1</span>Full System Inspection &nbsp;<span style="opacity:.6; font-size:12px;">(no clock yet)</span></div>
+          <div class="step-body">
+            <ol>
+              <li><strong>Walk the entire system.</strong> Run every zone, front to back. Inspection is part of the contracted turn-on — do not start your clock.</li>
+              <li><strong>Mark and write down every issue found.</strong> Zone #, location, problem (broken head, leak, stuck valve, coverage gap, wiring, controller, etc.). Log everything — even items you don't plan to repair.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-header"><span class="step-num">2</span>Estimate Repair Total</div>
+          <div class="step-body">
+            <ol start="3">
+              <li><strong>Price out the full repair list.</strong> Labor time at your rate + all parts &amp; materials for every issue from Step 1. This is your decision number.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="decision-bar">Step 3 — $500 Decision → Pick Your Route</div>
+        <div class="decision-split">
+          <div class="decision-col go">
+            <div class="decision-head"><span class="decision-badge">GO</span>IF UNDER $500 — Proceed with repair</div>
+            <ol>
+              <li><strong>Start the clock.</strong> Track time manually from here forward.</li>
+              <li><strong>Complete the repairs.</strong></li>
+              <li><strong>Submit Turn-On Work Order</strong> (Google Form) — contracted turn-on amount only.</li>
+              <li><strong>Submit Discretionary WO</strong> (Corrigo) — repair labor time + parts &amp; materials.</li>
+            </ol>
+          </div>
+          <div class="decision-col stop">
+            <div class="decision-head"><span class="decision-badge">STOP</span>IF OVER $500 — Do not repair</div>
+            <ol>
+              <li><strong>Get church approval</strong> before any repair work begins.</li>
+              <li><strong>A separate Work Order</strong> is created for the approved repair scope.</li>
+              <li><strong>Still submit the Turn-On Work Order</strong> (Google Form) for the contracted turn-on portion.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="callout-label">Non-Negotiable Rules</span>
+          <ul>
+            <li><strong>A Google Form must be submitted every single time a Sprinkler Turn-On Work Order is submitted.</strong> No exceptions — one form per turn-on WO, every time.</li>
+            <li><strong>The Sprinkler Turn-On Work Order only gets closed out once the system is fully operational and all necessary repairs have been made.</strong> If repairs are pending church approval or parts, the turn-on WO stays open.</li>
+          </ul>
+        </div>
+
+        <div class="reminder">
+          <strong>Reminder:</strong> Turn-On Work Order = contracted turn-on amount. Discretionary = repair labor time + parts &amp; materials. Log every issue from Step 1, even ones you don't repair — it protects the estimate and the customer.
+        </div>
+
+        <div class="sop-footer">
+          <span>OverLand Lawn &amp; Landscape • Field SOP v3</span>
+          <span>SOP-IRR-001</span>
+        </div>
+      `
+    }
+      ,
+    {
+      id: "SOP-OPS-001",
+      title: "Work Order Acceptance Process",
+      category: "admin",
+      catLabel: "Admin / Office",
+      tags: ["work orders", "ownership", "communication", "KPI", "corrigo", "closeout"],
+      snippet: "Communication and ownership standard for every work order from identification through closeout. Covers the 6-stage lifecycle, scope classifications, quote timing, documentation rules, and client communication.",
+      date: "v1",
+      content: `
+        <div class="sop-subtitle">OverLand Lawn &amp; Landscape &nbsp;|&nbsp; Communication &amp; Work Order System &mdash; Training &amp; Review</div>
+        <h1 class="sop-title">Work Order Acceptance Process</h1>
+        <p class="sop-lede">Most of our stress, callbacks, and executive involvement doesn&rsquo;t come from lack of skill. It comes from communication gaps, follow-through, and unfinished work orders. Clients should never discover in-scope problems first. Management should never have to step in to follow up on something you own. <strong>If it&rsquo;s not closed, it&rsquo;s not done.</strong> This is about ownership, not control.</p>
+
+        <div class="callout">
+          <span class="callout-label">Core Communication Principles</span>
+          <ul>
+            <li>Problems are communicated early.</li>
+            <li>No passive waiting.</li>
+            <li>No emotional reactions.</li>
+            <li>All commitments are documented.</li>
+            <li>If you own it, you update it.</li>
+          </ul>
+        </div>
+
+        <div class="reminder">
+          <strong>KPI Rule:</strong> If you communicate proactively, KPI is reduced. If management discovers it later, KPI increases. Ownership of these work orders protects you.
+        </div>
+
+        <div class="step-block">
+          <div class="step-header"><span class="step-num">1</span>Identified</div>
+          <div class="step-body">
+            <ol>
+              <li><strong>Sources of work orders:</strong> Church / Clients, Management, or Field discovery.</li>
+              <li><strong>PM Work Orders:</strong> Discretionary, or Monthly Recurring (sprinkler turn-on, shutdown, and checks).</li>
+              <li><strong>Reactive Work Orders</strong> can be in-scope or out-of-scope. Every item over <strong>$500</strong> requires an estimate.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="decision-bar">Scope Classification &mdash; Know Your Lane</div>
+        <div class="decision-split">
+          <div class="decision-col go">
+            <div class="decision-head"><span class="decision-badge">IN SCOPE</span>Non-Billable</div>
+            <ol>
+              <li>Irrigation**</li>
+              <li>Weeds, mowing, shrub trimming</li>
+              <li>Trees less than 12 feet</li>
+              <li>Shrub removal**</li>
+              <li>Fertilizing</li>
+            </ol>
+          </div>
+          <div class="decision-col stop">
+            <div class="decision-head"><span class="decision-badge">OUT OF SCOPE</span>Quote Required</div>
+            <ol>
+              <li>Tree trimming over 12 feet</li>
+              <li>Overseeding</li>
+              <li>Dethatching</li>
+              <li>Bark mulch</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="callout-label">In-Scope Billable Items</span>
+          <ul>
+            <li><strong>New sites:</strong> all irrigation work.</li>
+            <li><strong>Existing sites:</strong> all irrigation work, <em>excluding</em> nozzles, heads, and funny pipe.</li>
+            <li>Shrub replacement.</li>
+          </ul>
+        </div>
+
+        <div class="step-block">
+          <div class="step-header"><span class="step-num">2</span>Created</div>
+          <div class="step-body">
+            <ol>
+              <li><strong>Non-PM or reactive work orders</strong> are added to the Work Order Tracking spreadsheet by the office within <strong>1 business day</strong>.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-header"><span class="step-num">3</span>Assigned</div>
+          <div class="step-body">
+            <ol>
+              <li>Once accepted by the office, the manager accepts the WO and changes the color outline on the spreadsheet to indicate acceptance.</li>
+              <li><strong>Once accepted, you own it.</strong></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-header"><span class="step-num">4</span>Executed</div>
+          <div class="step-body">
+            <ol>
+              <li><strong>Quote turnaround:</strong> 7 days for 30-day due dates. 1 day for 7-day due dates.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-header"><span class="step-num">5</span>Documented</div>
+          <div class="step-body">
+            <ol>
+              <li><strong>Required on every WO:</strong> before photo, after photo, detailed notes.</li>
+              <li><strong>Vague notes kill efficiency.</strong><br>
+                &nbsp;&nbsp;&nbsp;✗ &ldquo;Fixed sprinkler.&rdquo;<br>
+                &nbsp;&nbsp;&nbsp;✓ &ldquo;Replaced broken 4&Prime; spray head at NW corner. Tested zone. No additional leaks found.&rdquo;</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-header"><span class="step-num">6</span>Closed</div>
+          <div class="step-body">
+            <ol>
+              <li>Spreadsheet updated.</li>
+              <li>Corrigo closed.</li>
+              <li>Physical copy turned in if required.</li>
+              <li><strong>If it&rsquo;s not closed, it will count against KPI.</strong> All updates happen as they occur.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="callout-label">Execution Standards &mdash; Field Level</span>
+          <ul>
+            <li><strong>Before starting:</strong> read full WO, review notes, confirm materials.</li>
+            <li><strong>During:</strong> no shortcuts, test before leaving, take photos.</li>
+            <li><strong>After:</strong> upload photos, detailed notes, close if required.</li>
+            <li><strong>Repeat repairs = KPI hit.</strong></li>
+          </ul>
+        </div>
+
+        <div class="callout">
+          <span class="callout-label">Client Communication Standard</span>
+          <ul>
+            <li><strong>Scheduled with a client:</strong> confirm start time, introduce yourself, update if multi-day, confirm satisfaction at completion.</li>
+            <li><strong>If a mistake happens:</strong> communicate immediately with management first, then the client if appropriate. Don&rsquo;t wait. Don&rsquo;t hide it.</li>
+            <li>Communicate early and we fix it. Discovered later, it becomes a problem.</li>
+          </ul>
+        </div>
+
+        <div class="reminder">
+          <strong>Ownership Summary:</strong> If it is your work order, you own it. If it is not closed, it is not complete. If management has to step in to organize it, that is a KPI failure. These SOPs are tools to remove stress and chaos and let you efficiently manage and take ownership of your position.
+        </div>
+
+        <div class="sop-footer">
+          <span>OverLand Lawn &amp; Landscape • Field SOP v1</span>
+          <span>SOP-OPS-001</span>
+        </div>
+      `
+    }
+
+  ];
+
+  // ========== RENDERING ==========
+  const catalogEl = document.getElementById('catalog');
+  const searchEl = document.getElementById('search');
+  const countEl = document.getElementById('count');
+  const chipEls = document.querySelectorAll('.cat-chip');
+  const modalBg = document.getElementById('modal-bg');
+  const modalBody = document.getElementById('modal-body');
+  const modalId = document.getElementById('modal-id');
+  const modalCat = document.getElementById('modal-cat');
+  const modalClose = document.getElementById('modal-close');
+
+  let activeCat = 'all';
+  let activeQuery = '';
+
+  function render() {
+    const q = activeQuery.trim().toLowerCase();
+    const filtered = SOPS.filter(sop => {
+      if (activeCat !== 'all' && sop.category !== activeCat) return false;
+      if (!q) return true;
+      const hay = (sop.title + ' ' + sop.snippet + ' ' + sop.tags.join(' ') + ' ' + sop.catLabel + ' ' + sop.id).toLowerCase();
+      return hay.includes(q);
+    });
+
+    countEl.textContent = String(filtered.length).padStart(2, '0');
+    catalogEl.innerHTML = '';
+
+    if (filtered.length === 0) {
+      catalogEl.innerHTML = `
+        <div class="empty-state">
+          <h3>No SOPs match your search</h3>
+          <p>Try a different keyword or clear the filter.</p>
+        </div>
+      `;
+      return;
+    }
+
+    filtered.forEach(sop => {
+      const card = document.createElement('article');
+      card.className = 'sop-card';
+      card.dataset.id = sop.id;
+      card.innerHTML = `
+        <div class="card-head">
+          <span class="card-id">${sop.id}</span>
+          <span class="card-cat">${sop.catLabel}</span>
+        </div>
+        <h2 class="card-title">${sop.title}</h2>
+        <p class="card-snippet">${sop.snippet}</p>
+        <div class="card-tags">
+          ${sop.tags.map(t => `<span class="card-tag">#${t}</span>`).join('')}
+        </div>
+        <div class="card-footer">
+          <span class="card-date">${sop.date}</span>
+          <span class="card-cta">Open</span>
+        </div>
+      `;
+      card.addEventListener('click', () => openModal(sop));
+      catalogEl.appendChild(card);
+    });
+  }
+
+  function openModal(sop) {
+    modalId.textContent = sop.id;
+    modalCat.textContent = sop.catLabel;
+    modalBody.innerHTML = sop.content;
+    modalBg.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    modalBg.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // ========== EVENTS ==========
+  searchEl.addEventListener('input', e => {
+    activeQuery = e.target.value;
+    render();
+  });
+
+  chipEls.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chipEls.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeCat = chip.dataset.cat;
+      render();
+    });
+  });
+
+  modalClose.addEventListener('click', closeModal);
+  modalBg.addEventListener('click', e => {
+    if (e.target === modalBg) closeModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // Date stamp
+  const d = new Date();
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('today-stamp').innerHTML = `${String(d.getDate()).padStart(2,'0')} ${months[d.getMonth()]} ${d.getFullYear()} <span class="val">// REV A</span>`;
+
+  render();
+</script>
+
+</body>
+</html>
